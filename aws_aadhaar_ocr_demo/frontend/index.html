@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Document Text Demo | AWS Rekognition</title>
+    <style>
+      :root {
+        --ink: #172554;
+        --blue: #1769e8;
+        --muted: #64748b;
+        --line: #dbe4f0;
+        --bg: #f2f6fc;
+        --green: #147a3d;
+        --red: #b42318;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        font-family:
+          Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+        color: var(--ink);
+      }
+      main {
+        max-width: 1120px;
+        margin: auto;
+        padding: 28px 16px 48px;
+      }
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+      .kicker {
+        font-size: 0.76rem;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        font-weight: 800;
+        color: var(--blue);
+      }
+      h1 {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+        margin: 8px 0;
+      }
+      header p {
+        color: var(--muted);
+        margin: 0;
+      }
+      .notice {
+        background: #fff7e6;
+        border: 1px solid #f0d49a;
+        border-radius: 12px;
+        padding: 13px 15px;
+        line-height: 1.5;
+        font-size: 0.9rem;
+        margin: 18px 0 22px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 28px #18345c0a;
+      }
+      .cardhead {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .ico {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #e9f1ff;
+        display: grid;
+        place-items: center;
+        font-size: 1.25rem;
+      }
+      .cardhead h2 {
+        font-size: 1.05rem;
+        margin: 0 0 4px;
+      }
+      .cardhead p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .body {
+        padding: 20px;
+      }
+      .drop {
+        border: 2px dashed #b6c9e9;
+        background: #f9fbff;
+        border-radius: 14px;
+        min-height: 165px;
+        padding: 24px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        cursor: pointer;
+      }
+      .drop:hover,
+      .drop.drag {
+        border-color: var(--blue);
+        background: #f0f6ff;
+      }
+      .drop strong {
+        display: block;
+        margin: 8px 0;
+      }
+      .drop small {
+        color: var(--muted);
+      }
+      input[type="file"] {
+        display: none;
+      }
+      #previewWrap {
+        display: none;
+        margin-top: 14px;
+      }
+      #preview {
+        max-width: 100%;
+        max-height: 260px;
+        display: block;
+        margin: auto;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      .filemeta {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 7px;
+        overflow-wrap: anywhere;
+      }
+      label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.88rem;
+        margin: 17px 0 7px;
+      }
+      input[type="text"],
+      input[type="url"],
+      select {
+        width: 100%;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 11px 12px;
+        font: inherit;
+        color: var(--ink);
+        background: #fff;
+      }
+      .checkrow {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 0.85rem;
+        line-height: 1.45;
+        color: #334155;
+        margin-top: 15px;
+      }
+      .checkrow input {
+        margin-top: 3px;
+      }
+      button {
+        font: inherit;
+        font-weight: 800;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 15px;
+        cursor: pointer;
+      }
+      .primary {
+        background: var(--blue);
+        color: #fff;
+        width: 100%;
+        margin-top: 18px;
+      }
+      .primary:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .secondary {
+        background: #edf2fa;
+        color: var(--ink);
+        font-size: 0.82rem;
+        padding: 8px 11px;
+      }
+      .status {
+        display: none;
+        padding: 11px 13px;
+        border-radius: 10px;
+        margin-top: 13px;
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+      .status.info {
+        display: block;
+        background: #eff6ff;
+        color: #1d4e89;
+        border: 1px solid #bfdbfe;
+      }
+      .status.ok {
+        display: block;
+        background: #ecfdf3;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+      }
+      .status.err {
+        display: block;
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+      .empty {
+        min-height: 260px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty .symbol {
+        font-size: 2.7rem;
+      }
+      .hidden {
+        display: none;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .metric {
+        background: #f7f9fd;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 12px;
+      }
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.78rem;
+        margin-bottom: 5px;
+      }
+      .metric strong {
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+      }
+      .section {
+        font-weight: 800;
+        font-size: 0.9rem;
+        margin: 18px 0 9px;
+      }
+      .fieldgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 12px;
+      }
+      .resultfield {
+        background: #f9fbff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 8px;
+      }
+      .resultfield span {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+      .resultfield strong {
+        overflow-wrap: anywhere;
+        font-size: 0.9rem;
+      }
+      pre {
+        background: #101a2d;
+        color: #dce8ff;
+        border-radius: 11px;
+        padding: 13px;
+        overflow: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 0.77rem;
+        max-height: 270px;
+      }
+      .resultbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .matchbox {
+        padding: 13px;
+        border-radius: 11px;
+        margin-top: 12px;
+        font-weight: 800;
+      }
+      .matchbox.good {
+        background: #ecfdf3;
+        color: #166534;
+        border: 1px solid #bbf7d0;
+      }
+      .matchbox.bad {
+        background: #fff7ed;
+        color: #9a3412;
+        border: 1px solid #fed7aa;
+      }
+      .matchbox.neutral {
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.8rem;
+        margin-top: 22px;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 20px 12px 32px;
+        }
+        .body {
+          padding: 16px;
+        }
+        .fieldgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="kicker">AWS • Computer Vision • Demo</div>
+        <h1>Document Text Extraction</h1>
+        <p>
+          Upload an image, detect text with Amazon Rekognition, and compare
+          fields manually.
+        </p>
+      </header>
+      <div class="notice">
+        <strong>Privacy and accuracy:</strong> Use only a synthetic/sample
+        document or a document you are authorized to process. This demo is not
+        an Aadhaar verification service and does not verify identity or document
+        authenticity. It masks Aadhaar-like numbers in the UI and backend
+        response; avoid uploading real Aadhaar data unless you have an approved
+        lawful process.
+      </div>
+      <div class="grid">
+        <section class="card">
+          <div class="cardhead">
+            <div class="ico">⬆</div>
+            <div>
+              <h2>1. Upload document image</h2>
+              <p>PNG or JPEG, up to 5 MB</p>
+            </div>
+          </div>
+          <div class="body">
+            <label class="drop" id="drop" for="file"
+              ><div>
+                <div style="font-size: 2rem">▧</div>
+                <strong>Choose an image or drop it here</strong
+                ><small>PNG / JPG / JPEG</small>
+              </div></label
+            ><input id="file" type="file" accept="image/png,image/jpeg" />
+            <div id="previewWrap">
+              <img id="preview" alt="Selected document preview" />
+              <div id="filemeta" class="filemeta"></div>
+            </div>
+            <label for="endpoint">API Gateway endpoint URL</label
+            ><input
+              id="endpoint"
+              type="url"
+              placeholder="https://xu1xqwo6f9.execute-api.ap-south-1.amazonaws.com/analyze"
+            />
+            <label class="checkrow"
+              ><input id="consent" type="checkbox" /><span
+                >I am authorized to process this image and understand this demo
+                does not verify Aadhaar authenticity.</span
+              ></label
+            >
+            <button id="analyze" class="primary" disabled>
+              Extract text from image
+            </button>
+            <div
+              id="status"
+              class="status"
+              role="status"
+              aria-live="polite"
+            ></div>
+            <div class="section">Optional: enter details to compare</div>
+            <div class="fieldgrid">
+              <div>
+                <label for="inName">Name</label
+                ><input id="inName" type="text" placeholder="Enter name" />
+              </div>
+              <div>
+                <label for="inDob">Date of birth</label
+                ><input id="inDob" type="text" placeholder="DD-MM-YYYY" />
+              </div>
+              <div>
+                <label for="inGender">Gender</label
+                ><input id="inGender" type="text" placeholder="Optional" />
+              </div>
+              <div>
+                <label for="inAadhaar">Aadhaar number</label
+                ><input
+                  id="inAadhaar"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="14"
+                  placeholder="Optional; local comparison only"
+                />
+              </div>
+            </div>
+            <button
+              id="compare"
+              class="primary"
+              style="background: #6d28d9; margin-top: 12px"
+              disabled
+            >
+              Compare entered details
+            </button>
+            <p
+              style="font-size: 0.78rem; color: var(--muted); line-height: 1.5"
+            >
+              Entered comparison fields are processed in this browser and are
+              not sent to AWS by the comparison button.
+            </p>
+          </div>
+        </section>
+        <section class="card">
+          <div class="cardhead">
+            <div class="ico" style="background: #f1eaff">⌘</div>
+            <div>
+              <h2>2. Results</h2>
+              <p>Detected text, masked fields and JSON response</p>
+            </div>
+          </div>
+          <div class="body">
+            <div id="empty" class="empty">
+              <div>
+                <div class="symbol">⌁</div>
+                <strong>Results will appear here</strong>
+                <p>Upload a sample image and run text extraction.</p>
+              </div>
+            </div>
+            <div id="results" class="hidden">
+              <div class="metrics">
+                <div class="metric">
+                  <span>Text lines detected</span
+                  ><strong id="lineCount">0</strong>
+                </div>
+                <div class="metric">
+                  <span>Masked Aadhaar-like number</span
+                  ><strong id="aadhaarStatus">Not found</strong>
+                </div>
+              </div>
+              <div class="section">
+                Extracted field suggestions (best effort)
+              </div>
+              <div class="fieldgrid">
+                <div class="resultfield">
+                  <span>Name (heuristic)</span
+                  ><strong id="outName">Not detected</strong>
+                </div>
+                <div class="resultfield">
+                  <span>Date of birth (heuristic)</span
+                  ><strong id="outDob">Not detected</strong>
+                </div>
+                <div class="resultfield">
+                  <span>Gender (heuristic)</span
+                  ><strong id="outGender">Not detected</strong>
+                </div>
+                <div class="resultfield">
+                  <span>Aadhaar-like number</span
+                  ><strong id="outAadhaar">Not detected</strong>
+                </div>
+              </div>
+              <div id="match" class="matchbox neutral">
+                Comparison has not been run.
+              </div>
+              <div class="resultbar" style="margin-top: 18px">
+                <div class="section" style="margin: 0">JSON response</div>
+                <button id="copy" class="secondary">Copy JSON</button>
+              </div>
+              <pre id="json">{}</pre>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer>
+        Demo only. Do not store full Aadhaar numbers or raw document images
+        longer than necessary. AWS usage may incur charges.
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let file = null,
+        latest = null,
+        previewUrl = null;
+      function status(msg, type = "info") {
+        $("status").className = "status " + type;
+        $("status").textContent = msg;
+      }
+      function loadFile(f) {
+        if (!f) return;
+        if (!["image/png", "image/jpeg"].includes(f.type)) {
+          status("Choose a PNG or JPEG image.", "err");
+          return;
+        }
+        if (f.size > 5 * 1024 * 1024) {
+          status("File exceeds 5 MB. Choose a smaller image.", "err");
+          return;
+        }
+        file = f;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = URL.createObjectURL(f);
+        $("preview").src = previewUrl;
+        $("previewWrap").style.display = "block";
+        $("filemeta").textContent =
+          `${f.name} • ${(f.size / 1024).toFixed(0)} KB`;
+        $("analyze").disabled = false;
+        $("compare").disabled = !latest;
+        status("Image ready.", "ok");
+      }
+      $("file").addEventListener("change", (e) => loadFile(e.target.files[0]));
+      ["dragover", "dragenter"].forEach((ev) =>
+        $("drop").addEventListener(ev, (e) => {
+          e.preventDefault();
+          $("drop").classList.add("drag");
+        }),
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        $("drop").addEventListener(ev, (e) => {
+          e.preventDefault();
+          $("drop").classList.remove("drag");
+        }),
+      );
+      $("drop").addEventListener("drop", (e) =>
+        loadFile(e.dataTransfer.files[0]),
+      );
+      function dataUrl(f) {
+        return new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(f);
+        });
+      }
+      function allText(data) {
+        let arr =
+          data?.textLines ||
+          data?.TextDetections ||
+          data?.textDetections ||
+          data?.lines ||
+          [];
+        if (data?.body) {
+          try {
+            return allText(
+              typeof data.body === "string" ? JSON.parse(data.body) : data.body,
+            );
+          } catch {}
+        }
+        return arr
+          .map((x) =>
+            typeof x === "string"
+              ? x
+              : x.DetectedText || x.detectedText || x.text || "",
+          )
+          .filter(Boolean);
+      }
+      function normalize(s) {
+        return (s || "")
+          .normalize("NFKD")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      }
+      function maskNumber(s) {
+        const digits = (s || "").replace(/\D/g, "");
+        return digits.length === 12 ? "XXXX XXXX " + digits.slice(-4) : s;
+      }
+      function suggestFields(lines) {
+        const text = lines.join("\n");
+        const dob =
+          (text.match(
+            /\b(?:DOB|Date of Birth|Birth)\s*[:\-]?\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})/i,
+          ) || text.match(/\b(\d{2}[\/.-]\d{2}[\/.-]\d{4})\b/))?.[1] || "";
+        const gender =
+          (text.match(/\b(MALE|FEMALE|TRANSGENDER)\b/i) || [])[1] || "";
+        const num =
+          (text.match(/(?:\d[\s-]*){12}/) || [])[0]?.replace(/\D/g, "") || "";
+        const skip =
+          /government|india|unique|identification|authority|aadhaar|aadhar|male|female|transgender|dob|birth|enrol|issue|address|year|resident|download/i;
+        let candidate =
+          lines
+            .map((x) => x.trim())
+            .find(
+              (x) =>
+                /[A-Za-z]/.test(x) &&
+                x.length >= 4 &&
+                !skip.test(x) &&
+                !/\d{4}/.test(x) &&
+                x.length < 55,
+            ) || "";
+        return { name: candidate, dob, gender, aadhaar: num };
+      }
+      function show(data, lines) {
+        latest = { data, lines, fields: suggestFields(lines) };
+        $("empty").classList.add("hidden");
+        $("results").classList.remove("hidden");
+        $("lineCount").textContent = lines.length;
+        const f = latest.fields;
+        $("outName").textContent = f.name || "Not detected";
+        $("outDob").textContent = f.dob || "Not detected";
+        $("outGender").textContent = f.gender || "Not detected";
+        $("outAadhaar").textContent = f.aadhaar
+          ? maskNumber(f.aadhaar)
+          : "Not detected";
+        $("aadhaarStatus").textContent = f.aadhaar
+          ? "Found (masked)"
+          : "Not found";
+        $("json").textContent = JSON.stringify(data, null, 2);
+        $("match").className = "matchbox neutral";
+        $("match").textContent =
+          "Comparison has not been run. Extracted fields are heuristic suggestions; review them manually.";
+        $("compare").disabled = false;
+      }
+      $("analyze").addEventListener("click", async () => {
+        const endpoint = $("endpoint").value.trim();
+        if (!file) return status("Choose an image first.", "err");
+        if (!endpoint)
+          return status("Enter your API Gateway endpoint URL.", "err");
+        if (!$("consent").checked)
+          return status(
+            "Confirm that you are authorized to process this image.",
+            "err",
+          );
+        try {
+          $("analyze").disabled = true;
+          $("analyze").textContent = "Processing…";
+          status("Uploading image to your configured AWS endpoint…");
+          const image = await dataUrl(file);
+          console.log("Image format:", image.slice(0, 40));
+console.log("Image length:", image.length);
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image, documentType: "demo-document" }),
+          });
+          const raw = await res.text();
+          let data;
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            data = { rawResponse: raw };
+          }
+          if (!res.ok)
+            throw new Error(data.message || data.error || `HTTP ${res.status}`);
+          const lines = allText(data);
+          if (!lines.length && Array.isArray(data.lines))
+            lines.push(...data.lines);
+          show(data, lines);
+          status(
+            "Text extraction response received. Check the suggestions manually.",
+            "ok",
+          );
+        } catch (e) {
+          status(
+            `Request failed: ${e.message}. Check the endpoint, Lambda logs, and API Gateway CORS configuration.`,
+            "err",
+          );
+        } finally {
+          $("analyze").disabled = !file;
+          $("analyze").textContent = "Extract text from image";
+        }
+      });
+      $("compare").addEventListener("click", () => {
+        if (!latest) return;
+        const f = latest.fields;
+        const entered = {
+          name: $("inName").value.trim(),
+          dob: $("inDob").value.trim(),
+          gender: $("inGender").value.trim(),
+          aadhaar: $("inAadhaar").value.replace(/\D/g, ""),
+        };
+        const pairs = [];
+        if (entered.name && f.name)
+          pairs.push(["Name", normalize(entered.name) === normalize(f.name)]);
+        if (entered.dob && f.dob)
+          pairs.push([
+            "Date of birth",
+            normalize(entered.dob) === normalize(f.dob),
+          ]);
+        if (entered.gender && f.gender)
+          pairs.push([
+            "Gender",
+            normalize(entered.gender) === normalize(f.gender),
+          ]);
+        if (entered.aadhaar && f.aadhaar)
+          pairs.push(["Aadhaar number", entered.aadhaar === f.aadhaar]);
+        const box = $("match");
+        if (!pairs.length) {
+          box.className = "matchbox neutral";
+          box.textContent =
+            "Not enough comparable fields. Enter details and check that OCR suggestions were detected.";
+          return;
+        }
+        const mismatches = pairs.filter((x) => !x[1]);
+        box.className = "matchbox " + (mismatches.length ? "bad" : "good");
+        box.textContent =
+          (mismatches.length
+            ? "Mismatch in: " + mismatches.map((x) => x[0]).join(", ")
+            : "All compared fields match") +
+          ". This is only a text comparison, not proof of identity or Aadhaar authenticity.";
+      });
+      $("copy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText($("json").textContent);
+          $("copy").textContent = "Copied";
+          setTimeout(() => ($("copy").textContent = "Copy JSON"), 1200);
+        } catch {
+          status("Clipboard permission denied.", "err");
+        }
+      });
+    </script>
+  </body>
+</html>

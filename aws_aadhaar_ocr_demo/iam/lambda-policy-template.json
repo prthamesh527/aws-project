@@ -1,0 +1,30 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteAndDeleteTemporaryImages",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::REPLACE_WITH_BUCKET_NAME/temporary/*"
+    },
+    {
+      "Sid": "DetectText",
+      "Effect": "Allow",
+      "Action": [
+        "rekognition:DetectText"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "MinimalDynamoDBRecords",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem"
+      ],
+      "Resource": "arn:aws:dynamodb:ap-south-1:REPLACE_WITH_ACCOUNT_ID:table/DocumentOcrDemo"
+    }
+  ]
+}
